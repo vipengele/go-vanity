@@ -17,14 +17,15 @@ export function resolve(
     return undefined;
   }
 
-  let match: string | undefined;
-  for (const module of Object.keys(modules)) {
-    if (path !== module && !path.startsWith(`${module}/`)) {
-      continue;
+  // The path's leading runs of segments, longest first: the first that is a
+  // key is the longest key answering for the path.
+  const segments = path.split("/");
+  while (segments.length > 0) {
+    const candidate = segments.join("/");
+    if (Object.hasOwn(modules, candidate)) {
+      return candidate;
     }
-    if (match === undefined || module.length > match.length) {
-      match = module;
-    }
+    segments.pop();
   }
-  return match;
+  return undefined;
 }

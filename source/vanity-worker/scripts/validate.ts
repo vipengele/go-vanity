@@ -57,8 +57,8 @@ export function parseModulePath(gomod: string): string | undefined {
 /** The line without a `//` comment, ignoring `//` inside a quoted string. */
 function stripComment(line: string): string {
   let quote: string | undefined;
-  for (let i = 0; i < line.length; i++) {
-    const c = line[i];
+  let i = 0;
+  for (let c = line[i]; c !== undefined; c = line[++i]) {
     if (quote !== undefined) {
       if (quote === '"' && c === "\\") {
         i++;
