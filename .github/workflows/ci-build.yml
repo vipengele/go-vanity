@@ -50,7 +50,13 @@ jobs:
       - name: Build every account
         run: |
           set -euo pipefail
-          for account in $(npm run -s accounts | jq -r '.[]'); do
+          accounts_json="$(npm run -s accounts)"
+          mapfile -t accounts < <(jq -r '.[]' <<<"$accounts_json")
+          if [ "${#accounts[@]}" -eq 0 ]; then
+            echo "::error::the registry names no accounts to build"
+            exit 1
+          fi
+          for account in "${accounts[@]}"; do
             echo "::group::${account}"
             npm run build -- "$account"
             echo "::endgroup::"
