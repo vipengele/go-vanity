@@ -17,15 +17,10 @@ export function resolve(
     return undefined;
   }
 
-  // The path's leading runs of segments, longest first: the first that is a
-  // key is the longest key answering for the path.
-  const segments = path.split("/");
-  while (segments.length > 0) {
-    const candidate = segments.join("/");
-    if (Object.hasOwn(modules, candidate)) {
-      return candidate;
-    }
-    segments.pop();
-  }
-  return undefined;
+  // The keys, longest first: the first that answers for the path is the
+  // longest. The work grows with the registry, which is fixed at build time,
+  // and once with the path's length, never with how deep the request nests.
+  return Object.keys(modules)
+    .sort((a, b) => b.length - a.length)
+    .find((module) => path === module || path.startsWith(`${module}/`));
 }
