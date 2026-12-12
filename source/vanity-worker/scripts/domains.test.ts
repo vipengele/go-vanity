@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
-import { type Cloudflare, type CustomDomain, check, cloudflareApi, reconcile } from "./domains.ts";
+import type { Registry } from "../src/registry.ts";
+import { type Cloudflare, type CustomDomain, check, cloudflareApi, hostsFor, reconcile } from "./domains.ts";
 
 function fake(domains: CustomDomain[], zones: Record<string, string>, records: Record<string, number> = {}): Cloudflare {
   return {
@@ -40,6 +41,31 @@ describe("check", () => {
     expect(await check(cf, "go-vanity", ["go.a.dev"])).toEqual([
       "go.a.dev is in no zone of this account; a custom domain needs its zone in the Worker's account",
     ]);
+  });
+});
+
+describe("hostsFor", () => {
+  const modules = { m: { repo: "https://github.com/o/r" } };
+  const registry: Registry = {
+    version: 1,
+    hosts: {
+      "go.b.dev": { account: "main", modules },
+      "go.a.dev": { account: "main", modules },
+      "go.c.dev": { account: "other", modules },
+    },
+  };
+
+  it("returns the sorted hosts of a known account", () => {
+    expect(hostsFor(registry, "main")).toEqual(["go.a.dev", "go.b.dev"]);
+  });
+
+  it("never lets the script reconcile an account that no host names", () => {
+    expect(() => hostsFor(registry, "nobody")).toThrow('no host in configuration/registry.yaml names account "nobody"');
+  });
+
+  it("never lets the script reconcile an invalid account name", () => {
+    expect(() => hostsFor(registry, "Bad Name")).toThrow("does not match");
+    expect(() => hostsFor(registry, "")).toThrow("does not match");
   });
 });
 

@@ -21,7 +21,7 @@ import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 // biome-ignore lint/correctness/noNodejsModules: the domain checks run in Node from CI, never in the Worker
 import process from "node:process";
-import { forAccount } from "../src/registry.ts";
+import { accountPattern, forAccount, type Registry } from "../src/registry.ts";
 import { workerRoot } from "./build.ts";
 import { loadRegistry } from "./registry-file.ts";
 
@@ -65,6 +65,21 @@ export async function check(cf: Cloudflare, service: string, hosts: readonly str
     }
   }
   return problems;
+}
+
+/**
+ * The sorted hosts the registry gives `account`. Throws for an invalid account name or one naming no host,
+ * because reconciling an account with no hosts would detach every custom domain of the Worker.
+ */
+export function hostsFor(registry: Registry, account: string): string[] {
+  if (!accountPattern.test(account)) {
+    throw new Error(`account "${account}" does not match ${accountPattern.source}`);
+  }
+  const hosts = Object.keys(forAccount(registry, account)).sort();
+  if (hosts.length === 0) {
+    throw new Error(`no host in configuration/registry.yaml names account "${account}"`);
+  }
+  return hosts;
 }
 
 /** Detaches every custom domain of `service` whose hostname is not in `hosts`; returns the hostnames detached. */
@@ -162,7 +177,13 @@ async function main(args: readonly string[]): Promise<number> {
     return 1;
   }
   const service = (JSON.parse(readFileSync(join(workerRoot, "wrangler.json"), "utf8")) as { name: string }).name;
-  const hosts = Object.keys(forAccount(loadRegistry(), account)).sort();
+  let hosts: string[];
+  try {
+    hosts = hostsFor(loadRegistry(), account);
+  } catch (err) {
+    console.error(err instanceof Error ? err.message : String(err));
+    return accountPattern.test(account) ? 1 : 2;
+  }
   const cf = cloudflareApi(token, accountId);
   if (command === "check") {
     const problems = await check(cf, service, hosts);
