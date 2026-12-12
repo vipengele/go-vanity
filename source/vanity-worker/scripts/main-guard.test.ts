@@ -1,9 +1,16 @@
 // biome-ignore lint/correctness/noNodejsModules: the test runs scripts as subprocesses in Node, never in the Worker
 import { spawnSync } from "node:child_process";
 // biome-ignore lint/correctness/noNodejsModules: the test runs in Node, never in the Worker
+import { dirname, join } from "node:path";
+// biome-ignore lint/correctness/noNodejsModules: the test runs in Node, never in the Worker
 import process from "node:process";
+// biome-ignore lint/correctness/noNodejsModules: the test runs in Node, never in the Worker
+import { fileURLToPath } from "node:url";
 import { describe, expect, it, vi } from "vitest";
-import { workerRoot } from "./build.ts";
+
+// Computed here rather than imported from build.ts: a static import would evaluate build.ts
+// before the import test's spies exist, and that test would then check nothing for it.
+const workerRoot = join(dirname(fileURLToPath(import.meta.url)), "..");
 
 function run(script: string, args: string[], env: Record<string, string> = {}) {
   const result = spawnSync(process.execPath, ["--experimental-strip-types", `scripts/${script}`, ...args], {
@@ -48,13 +55,17 @@ describe("importing a script", () => {
     const error = vi.spyOn(console, "error").mockImplementation(() => {});
     const log = vi.spyOn(console, "log").mockImplementation(() => {});
     const before = process.exitCode;
-    await import("./build.ts");
-    await import("./domains.ts");
-    await import("./validate.ts");
-    expect(error).not.toHaveBeenCalled();
-    expect(log).not.toHaveBeenCalled();
-    expect(process.exitCode).toBe(before);
-    error.mockRestore();
-    log.mockRestore();
+    try {
+      vi.resetModules();
+      await import("./build.ts");
+      await import("./domains.ts");
+      await import("./validate.ts");
+      expect(error).not.toHaveBeenCalled();
+      expect(log).not.toHaveBeenCalled();
+      expect(process.exitCode).toBe(before);
+    } finally {
+      error.mockRestore();
+      log.mockRestore();
+    }
   });
 });
