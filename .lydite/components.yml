@@ -1,0 +1,8 @@
+# What lydite builds, tests and scans in this repository.
+#
+# One component: the Worker under source/vanity-worker, a TypeScript package
+# tested with vitest, whose coverage provider is a pinned devDependency.
+components:
+  - name: vanity-worker
+    dir: source/vanity-worker
+    runner: vitest
