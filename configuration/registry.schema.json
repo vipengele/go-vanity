@@ -1,0 +1,64 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/vipengele/go-vanity/configuration/registry.schema.json",
+  "title": "go-vanity registry",
+  "description": "Every host go-vanity answers go get for, the Cloudflare account serving it, and the modules it serves.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["version", "hosts"],
+  "properties": {
+    "version": {
+      "description": "The registry format. Only 1 exists.",
+      "const": 1
+    },
+    "hosts": {
+      "description": "The hosts served, keyed by lower-case hostname.",
+      "type": "object",
+      "minProperties": 1,
+      "propertyNames": {
+        "pattern": "^(?=.{1,253}$)([a-z0-9]([a-z0-9-]*[a-z0-9])?\\.)+[a-z]{2,63}$"
+      },
+      "additionalProperties": { "$ref": "#/$defs/host" }
+    }
+  },
+  "$defs": {
+    "host": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["account", "modules"],
+      "properties": {
+        "account": {
+          "description": "The Cloudflare account holding the host's zone. It names the GitHub Environment cloudflare-<account> that deploys it.",
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9-]*$"
+        },
+        "modules": {
+          "description": "The modules served on the host, keyed by module path relative to the host. No key may be nested inside another.",
+          "type": "object",
+          "minProperties": 1,
+          "propertyNames": {
+            "pattern": "^[a-z0-9._-]+(/[a-z0-9._-]+)*$"
+          },
+          "additionalProperties": { "$ref": "#/$defs/module" }
+        }
+      }
+    },
+    "module": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["repo"],
+      "properties": {
+        "repo": {
+          "description": "The public GitHub repository holding the module.",
+          "type": "string",
+          "pattern": "^https://github\\.com/[A-Za-z0-9-]+/[A-Za-z0-9._-]+$"
+        },
+        "dir": {
+          "description": "The module's directory in the repository, relative, with no '.' or '..' segment. Omitted when the module is at the repository root.",
+          "type": "string",
+          "pattern": "^(?!.*(^|/)\\.\\.?(/|$))[A-Za-z0-9._-]+(/[A-Za-z0-9._-]+)*$"
+        }
+      }
+    }
+  }
+}
