@@ -36,6 +36,15 @@ describe("parseModulePath", () => {
     expect(parseModulePath("modulex a.dev/x\n")).toBeUndefined();
     expect(parseModulePath("module (\n)\n")).toBeUndefined();
   });
+
+  it("reads an empty backquoted path as empty and a lone backquote as no path", () => {
+    expect(parseModulePath("module ``\n")).toBe("");
+    expect(parseModulePath("module `\n")).toBeUndefined();
+  });
+
+  it("treats a backslash in a backquoted path as a literal character", () => {
+    expect(parseModulePath("module `a.dev/x\\` // note\n")).toBe("a.dev/x\\");
+  });
 });
 
 describe("moduleMatches", () => {
@@ -93,6 +102,19 @@ describe("checkModules", () => {
     const report = await checkModules(head, base, reader(files));
     expect(report.warnings).toEqual([expect.stringContaining("go.a.dev/renamed")]);
     expect(report.errors).toEqual([expect.stringContaining("go.a.dev/gone")]);
+  });
+
+  it("lists errors and warnings sorted whatever order the reads finish in", async () => {
+    const names = ["a", "b", "c"];
+    const many = registry(Object.fromEntries(names.map((n) => [n, { repo, dir: n }])));
+    const slowFirst = async (entry: { dir?: string }): Promise<GoModResult> => {
+      await new Promise((r) => setTimeout(r, (names.length - names.indexOf(entry.dir ?? "")) * 10));
+      return { kind: "missing" };
+    };
+    const asErrors = await checkModules(many, undefined, slowFirst);
+    expect(asErrors.errors.map((e) => e.split(" ")[0])).toEqual(["go.a.dev/a", "go.a.dev/b", "go.a.dev/c"]);
+    const asWarnings = await checkModules(many, many, slowFirst);
+    expect(asWarnings.warnings.map((e) => e.split(" ")[0])).toEqual(["go.a.dev/a", "go.a.dev/b", "go.a.dev/c"]);
   });
 
   it("reports an unreadable go.mod as a problem", async () => {
@@ -155,6 +177,37 @@ describe("fetchGoMod", () => {
     const result = await fetchGoMod({ repo }, undefined, fetchImpl, 0);
     expect(result).toEqual({ kind: "error", message: expect.stringContaining("429") });
     expect(fetchImpl).toHaveBeenCalledTimes(3);
+  });
+
+  it("retries a 500 and gives up with the last network error after three attempts", async () => {
+    const server = vi.fn(async () => new Response("", { status: 500 }));
+    expect((await fetchGoMod({ repo }, undefined, server, 0)).kind).toBe("error");
+    expect(server).toHaveBeenCalledTimes(3);
+
+    const network = vi.fn(async (): Promise<Response> => {
+      throw new Error("reset");
+    });
+    expect(await fetchGoMod({ repo }, undefined, network, 0)).toEqual({
+      kind: "error",
+      message: "reading https://api.github.com/repos/o/r/contents/go.mod failed: reset",
+    });
+    expect(network).toHaveBeenCalledTimes(3);
+  });
+
+  it("waits a growing delay between attempts and not after the last", async () => {
+    const delays: number[] = [];
+    const timer = vi.spyOn(globalThis, "setTimeout").mockImplementation(((fn: () => void, ms?: number) => {
+      delays.push(ms ?? 0);
+      fn();
+      return 0;
+    }) as unknown as typeof setTimeout);
+    try {
+      const fetchImpl = vi.fn(async () => new Response("", { status: 503 }));
+      await fetchGoMod({ repo }, undefined, fetchImpl, 100);
+      expect(delays).toEqual([100, 200]);
+    } finally {
+      timer.mockRestore();
+    }
   });
 
   it("does not retry another client error", async () => {

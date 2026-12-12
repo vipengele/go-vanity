@@ -77,6 +77,20 @@ describe("parseRegistry", () => {
     }
   });
 
+  it("rejects an unknown field in a host and in a module entry", () => {
+    expect(
+      problems(registry({ "go.a.dev": { account: "a", extra: 1, modules: { x: { repo, extra: 1 } } } })),
+    ).toEqual(['hosts.go.a.dev: unknown field "extra"', 'hosts.go.a.dev.modules.x: unknown field "extra"']);
+  });
+
+  it("leaves an invalid entry out of the nested-key check", () => {
+    const host = (outer: object) => registry({ "go.a.dev": { account: "a", modules: { cli: outer, "cli/core": { repo } } } });
+    expect(problems(host({ repo: "https://gitlab.com/o/r" }))).toEqual([
+      "hosts.go.a.dev.modules.cli.repo: must be https://github.com/<owner>/<repo>",
+    ]);
+    expect(problems(host({ repo, dir: "../x" }))).toEqual([expect.stringContaining("hosts.go.a.dev.modules.cli.dir:")]);
+  });
+
   it("rejects a registry without hosts or modules", () => {
     expect(problems(registry({}))).toEqual(["registry.hosts: must map at least one host"]);
     expect(problems(registry({ "go.a.dev": { account: "a", modules: {} } }))).toEqual([
