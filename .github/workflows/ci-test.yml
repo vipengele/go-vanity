@@ -1,0 +1,57 @@
+# ci-test — this file is yours.
+#
+# gt created it once and will never modify or delete it again. Put this
+# repository's test suite here; the orchestration around it stays gt's.
+#
+# Upload coverage as an artifact named `gt-coverage` and the lydite
+# stage will consume it instead of running the suite a second time. Without it
+# lydite falls back to running the tests itself, which is correct but slower.
+#
+#   - uses: actions/upload-artifact@<sha>
+#     with:
+#       name: gt-coverage
+#       path: coverage.out
+name: ci-test
+
+on:
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: test
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: source/vanity-worker
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: source/vanity-worker/package-lock.json
+      - run: npm ci
+      - run: npm test -- --coverage
+
+      # Reads each entry's go.mod on its repository's default branch and checks
+      # its module line. On a pull request, a mismatch fails only an entry the
+      # pull request adds or changes against its base; the rest are warnings,
+      # since a wrong entry breaks only its own module. Other events check the
+      # schema alone.
+      - name: The registry's go.mod files declare their module paths
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: |
+          set -euo pipefail
+          if [ -z "$BASE_SHA" ]; then
+            npm run validate -- --offline
+            exit 0
+          fi
+          git fetch --no-tags --depth=1 origin "$BASE_SHA"
+          npm run validate -- --base "$BASE_SHA"

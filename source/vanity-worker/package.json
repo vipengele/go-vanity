@@ -1,0 +1,24 @@
+{
+  "name": "vanity-worker",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "validate": "node --experimental-strip-types scripts/validate.ts",
+    "build": "node --experimental-strip-types scripts/build.ts",
+    "deploy": "node --experimental-strip-types scripts/build.ts --deploy",
+    "domains": "node --experimental-strip-types scripts/domains.ts",
+    "accounts": "node --experimental-strip-types scripts/accounts.ts"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "5.20261128.1",
+    "@types/node": "26.6.11",
+    "@vitest/coverage-v8": "5.1.2",
+    "ajv": "8.20.0",
+    "typescript": "7.0.2",
+    "vitest": "5.1.2",
+    "wrangler": "4.169.0",
+    "yaml": "2.9.1"
+  }
+}

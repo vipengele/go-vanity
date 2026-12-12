@@ -1,0 +1,57 @@
+# ci-build — this file is yours.
+#
+# gt created it once and will never modify or delete it again. Put this
+# repository's build steps here; the orchestration around it stays gt's.
+#
+# It is called by ci-orchestration.yml and must keep `workflow_call`, or the
+# orchestrator loses the stage.
+name: ci-build
+
+on:
+  workflow_call:
+
+# A called workflow may only ever NARROW what its caller grants, never widen
+# it — so this block is a ceiling on the whole stage, not a floor. Two
+# consequences worth knowing before editing it:
+#
+#   * packages: read matches the orchestrator's baseline. Dropping it here
+#     breaks any step resolving a private @scope dependency, and the failure
+#     names the registry rather than this file.
+#   * A stage widened via pipeline.{ci,cd}.stage_permissions still has to
+#     declare the extra scope HERE too. Granting security-events: write in the
+#     spec and leaving this at contents: read means the SARIF upload silently
+#     stops publishing — the caller offered the scope and the leaf declined it.
+permissions:
+  contents: read
+  packages: read
+
+jobs:
+  # Typechecks the Worker and builds the bundle of every account the registry
+  # names with `wrangler deploy --dry-run`, which needs no credentials. A
+  # registry that fails its schema fails here, before anything is tested.
+  build:
+    name: build
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: source/vanity-worker
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      # vitest requires Node ^22.12 or >=24; `22` resolves to the latest 22.x.
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: source/vanity-worker/package-lock.json
+      - run: npm ci
+      - run: npm run typecheck
+      - name: Build every account
+        run: |
+          set -euo pipefail
+          for account in $(npm run -s accounts | jq -r '.[]'); do
+            echo "::group::${account}"
+            npm run build -- "$account"
+            echo "::endgroup::"
+          done
