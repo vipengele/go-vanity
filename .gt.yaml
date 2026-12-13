@@ -1,0 +1,9 @@
+setup:
+  templates:
+    - name: agentic-toolkit
+      run: |
+        set -e
+        command -v agtk >/dev/null 2>&1 || \
+          curl -fsSL https://raw.githubusercontent.com/pedromvgomes/agentic-toolkit/main/install.sh | sh
+
+        agtk sync

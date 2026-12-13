@@ -1,0 +1,55 @@
+# yaml-language-server: $schema=./registry.schema.json
+#
+# Every host go-vanity answers `go get` for, and the modules each one serves.
+#
+# A host belongs to the Cloudflare account that holds its zone; each account is
+# deployed separately, from the hosts that name it. A module key is the module
+# path relative to the host; `dir` is the module's directory in the repository,
+# left out when the module is at the repository root. CI checks that the
+# go.mod there declares `module <host>/<key>` (or `<host>/<key>/vN`).
+#
+# Adding a library is one pull request to this file: see README.md.
+version: 1
+hosts:
+  go.pedromvgomes.dev:
+    account: personal
+    modules:
+      agentic-driver:
+        repo: https://github.com/pedromvgomes/agentic-driver
+        dir: source/agentic-driver
+  go.vipengele.org:
+    account: personal
+    modules:
+      cli/core:
+        repo: https://github.com/vipengele/go
+        dir: source/cli/core
+      cli/spec:
+        repo: https://github.com/vipengele/go
+        dir: source/cli/spec
+      cli/state:
+        repo: https://github.com/vipengele/go
+        dir: source/cli/state
+      commons:
+        repo: https://github.com/vipengele/go
+        dir: source/commons
+      config:
+        repo: https://github.com/vipengele/go
+        dir: source/config
+      daemon:
+        repo: https://github.com/vipengele/go
+        dir: source/daemon
+      examples/greet:
+        repo: https://github.com/vipengele/go
+        dir: source/examples/greet
+      filelock:
+        repo: https://github.com/vipengele/go
+        dir: source/filelock
+      jsonschema:
+        repo: https://github.com/vipengele/go
+        dir: source/jsonschema
+      resilience:
+        repo: https://github.com/vipengele/go
+        dir: source/resilience
+      update:
+        repo: https://github.com/vipengele/go
+        dir: source/update

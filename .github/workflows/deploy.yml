@@ -1,0 +1,178 @@
+# deploy — deploys go-vanity to every Cloudflare account the registry names.
+#
+# A push to main that changes the registry, the Worker or this workflow deploys
+# main as it is; there are no version tags (docs/adr/0001). Each account is its
+# own job, run in the GitHub Environment cloudflare-<account>, which holds the
+# secret CLOUDFLARE_API_TOKEN and the variable CLOUDFLARE_ACCOUNT_ID and allows
+# deployments from main only. That deployment-branch policy, configured on the
+# environment and not in this repository, is what keeps the token to main.
+#
+# A job that fails leaves its account serving what it served before, and the
+# other accounts' jobs carry on. Redeploy with a `workflow_dispatch` on main,
+# which deploys main's head; re-running a failed job of an older run would
+# deploy that run's older registry.
+name: deploy
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'configuration/**'
+      - 'source/vanity-worker/**'
+      - '.github/workflows/deploy.yml'
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  plan:
+    name: plan
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    outputs:
+      accounts: ${{ steps.accounts.outputs.accounts }}
+    defaults:
+      run:
+        working-directory: source/vanity-worker
+    steps:
+      # A guard against a dispatch from another branch; the environments'
+      # branch policy is the control.
+      - name: The ref is main
+        working-directory: .
+        env:
+          REF: ${{ github.ref }}
+        run: |
+          set -euo pipefail
+          if [[ "$REF" != "refs/heads/main" ]]; then
+            echo "::error::${REF} is not refs/heads/main; only main is deployed"
+            exit 1
+          fi
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: source/vanity-worker/package-lock.json
+      - run: npm ci
+      # The schema and structure only: each go.mod was checked when its entry
+      # changed, and one module renamed upstream must not stop every deploy.
+      - run: npm run validate -- --offline
+      - name: Accounts
+        id: accounts
+        run: |
+          set -euo pipefail
+          echo "accounts=$(npm run -s accounts)" >> "$GITHUB_OUTPUT"
+
+  deploy:
+    name: deploy (${{ matrix.account }})
+    needs: plan
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    strategy:
+      # One account failing must not cancel another account's deploy mid-flight.
+      fail-fast: false
+      matrix:
+        account: ${{ fromJSON(needs.plan.outputs.accounts) }}
+    # The account is a registry account name, ^[a-z][a-z0-9-]*$, checked by the
+    # schema before the matrix exists.
+    environment:
+      name: cloudflare-${{ matrix.account }}
+    # One deploy per account at a time, never cancelled in flight: the last one
+    # started is the one left serving.
+    concurrency:
+      group: deploy-${{ matrix.account }}
+      cancel-in-progress: false
+    defaults:
+      run:
+        working-directory: source/vanity-worker
+    steps:
+      # A missing credential fails the job: its hosts would otherwise stay dark
+      # behind a green run. The values are tested for presence only.
+      - name: Cloudflare credentials are configured
+        working-directory: .
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+          ACCOUNT: ${{ matrix.account }}
+        run: |
+          set -euo pipefail
+          if [ -z "$CLOUDFLARE_API_TOKEN" ] || [ -z "$CLOUDFLARE_ACCOUNT_ID" ]; then
+            echo "::error::the environment cloudflare-${ACCOUNT} needs the secret CLOUDFLARE_API_TOKEN and the variable CLOUDFLARE_ACCOUNT_ID"
+            exit 1
+          fi
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: source/vanity-worker/package-lock.json
+
+      # The token is absent from the install step's environment and present
+      # only in the steps that call Cloudflare.
+      - run: npm ci
+
+      # In CI wrangler re-points any custom domain or DNS record it is given, so
+      # a host attached to another Worker, or holding DNS records, stops here.
+      - name: Every host is free or already served by go-vanity
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+          ACCOUNT: ${{ matrix.account }}
+        run: npm run domains -- "$ACCOUNT" check
+
+      - name: Deploy
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+          ACCOUNT: ${{ matrix.account }}
+        run: npm run deploy -- "$ACCOUNT"
+
+      # wrangler only adds custom domains; a host the registry no longer gives
+      # this account is detached here.
+      - name: Detach hosts the registry no longer names
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+          ACCOUNT: ${{ matrix.account }}
+        run: npm run domains -- "$ACCOUNT" reconcile
+
+      # A public, unauthenticated GET of each module must answer with its exact
+      # go-import line. A new custom domain needs DNS and a certificate before
+      # it answers, so the whole set is retried for up to ten minutes.
+      - name: Every module of the account answers go get
+        run: |
+          set -euo pipefail
+          lines="$(jq -r 'to_entries[] | .key as $h | .value | to_entries[] |
+            "\($h)/\(.key)\t\($h)/\(.key) git \(.value.repo)\(if .value.dir then " " + .value.dir else "" end)"' \
+            ".generated/${ACCOUNT}/registry.json")"
+          attempts=40
+          delay=15
+          for attempt in $(seq 1 "$attempts"); do
+            failing=()
+            while IFS=$'\t' read -r path want; do
+              body="$(curl --fail --silent --show-error --max-time 10 "https://${path}?go-get=1" 2>&1)" || { failing+=("$path"); continue; }
+              grep -qF -- "content=\"${want}\"" <<<"$body" || failing+=("$path")
+            done <<<"$lines"
+            if [ "${#failing[@]}" -eq 0 ]; then
+              echo "every module resolves:"
+              cut -f1 <<<"$lines"
+              exit 0
+            fi
+            if [ "$attempt" -lt "$attempts" ]; then
+              echo "attempt ${attempt}/${attempts}: not yet resolving: ${failing[*]}; retrying in ${delay}s"
+              sleep "$delay"
+            fi
+          done
+          for path in "${failing[@]}"; do
+            echo "::error::${path} does not answer with its go-import line"
+          done
+          exit 1
+        env:
+          ACCOUNT: ${{ matrix.account }}
