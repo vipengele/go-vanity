@@ -53,3 +53,12 @@ hosts:
       update:
         repo: https://github.com/vipengele/go
         dir: source/update
+  hatua.dev:
+    account: personal
+    modules:
+      go:
+        repo: https://github.com/pedromvgomes/hatua
+        dir: source/sdk/go
+      runner:
+        repo: https://github.com/pedromvgomes/hatua
+        dir: source/runner
