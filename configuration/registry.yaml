@@ -44,9 +44,18 @@ hosts:
       filelock:
         repo: https://github.com/vipengele/go
         dir: source/filelock
+      httpclient:
+        repo: https://github.com/vipengele/go
+        dir: source/httpclient
+      httpserver:
+        repo: https://github.com/vipengele/go
+        dir: source/httpserver
       jsonschema:
         repo: https://github.com/vipengele/go
         dir: source/jsonschema
+      postgres:
+        repo: https://github.com/vipengele/go
+        dir: source/postgres
       resilience:
         repo: https://github.com/vipengele/go
         dir: source/resilience
