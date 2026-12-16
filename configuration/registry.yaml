@@ -50,6 +50,9 @@ hosts:
       httpserver:
         repo: https://github.com/vipengele/go
         dir: source/httpserver
+      jobs/core:
+        repo: https://github.com/vipengele/go
+        dir: source/jobs/core
       jsonschema:
         repo: https://github.com/vipengele/go
         dir: source/jsonschema
