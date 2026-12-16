@@ -1,0 +1,7 @@
+{
+  "vanity-worker": {
+    "covered": 282,
+    "total": 373,
+    "producer": "vitest 5.1.2, @vitest/coverage-v8 5.1.2"
+  }
+}
