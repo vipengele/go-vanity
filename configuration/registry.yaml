@@ -32,6 +32,9 @@ hosts:
       commons:
         repo: https://github.com/vipengele/go
         dir: source/commons
+      ai/conversational:
+        repo: https://github.com/vipengele/go
+        dir: source/ai/conversational
       config:
         repo: https://github.com/vipengele/go
         dir: source/config
@@ -56,9 +59,6 @@ hosts:
       jsonschema:
         repo: https://github.com/vipengele/go
         dir: source/jsonschema
-      llm/conversational:
-        repo: https://github.com/vipengele/go
-        dir: source/llm/conversational
       postgres:
         repo: https://github.com/vipengele/go
         dir: source/postgres
