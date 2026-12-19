@@ -56,12 +56,18 @@ hosts:
       jsonschema:
         repo: https://github.com/vipengele/go
         dir: source/jsonschema
+      llm/conversational:
+        repo: https://github.com/vipengele/go
+        dir: source/llm/conversational
       postgres:
         repo: https://github.com/vipengele/go
         dir: source/postgres
       resilience:
         repo: https://github.com/vipengele/go
         dir: source/resilience
+      telemetry/core:
+        repo: https://github.com/vipengele/go
+        dir: source/telemetry/core
       update:
         repo: https://github.com/vipengele/go
         dir: source/update
