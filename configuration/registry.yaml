@@ -80,3 +80,6 @@ hosts:
       runner:
         repo: https://github.com/pedromvgomes/hatua
         dir: source/runner
+      runner-otel:
+        repo: https://github.com/pedromvgomes/hatua
+        dir: source/runner/otel
