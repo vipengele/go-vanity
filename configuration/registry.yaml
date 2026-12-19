@@ -20,6 +20,9 @@ hosts:
   go.vipengele.org:
     account: personal
     modules:
+      ai/conversational:
+        repo: https://github.com/vipengele/go
+        dir: source/ai/conversational
       cli/core:
         repo: https://github.com/vipengele/go
         dir: source/cli/core
@@ -32,9 +35,6 @@ hosts:
       commons:
         repo: https://github.com/vipengele/go
         dir: source/commons
-      ai/conversational:
-        repo: https://github.com/vipengele/go
-        dir: source/ai/conversational
       config:
         repo: https://github.com/vipengele/go
         dir: source/config
