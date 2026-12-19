@@ -20,6 +20,9 @@ hosts:
   go.vipengele.org:
     account: personal
     modules:
+      ai/conversational:
+        repo: https://github.com/vipengele/go
+        dir: source/ai/conversational
       cli/core:
         repo: https://github.com/vipengele/go
         dir: source/cli/core
@@ -62,6 +65,9 @@ hosts:
       resilience:
         repo: https://github.com/vipengele/go
         dir: source/resilience
+      telemetry/core:
+        repo: https://github.com/vipengele/go
+        dir: source/telemetry/core
       update:
         repo: https://github.com/vipengele/go
         dir: source/update
