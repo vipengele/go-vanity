@@ -20,9 +20,12 @@ hosts:
   go.vipengele.org:
     account: personal
     modules:
-      ai/conversational:
+      ai/anthropic:
         repo: https://github.com/vipengele/go
-        dir: source/ai/conversational
+        dir: source/ai/anthropic
+      ai/conversational/core:
+        repo: https://github.com/vipengele/go
+        dir: source/ai/conversational/core
       cli/core:
         repo: https://github.com/vipengele/go
         dir: source/cli/core
