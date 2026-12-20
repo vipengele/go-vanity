@@ -33,6 +33,9 @@ finds the module in that directory, and reads its versions from tags named after
 
 - `go.vipengele.org/cli/core/internal/x` resolves to `cli/core`; `go.vipengele.org/cli` (a grouping
   directory) and any unregistered path answer `404 Not Found`.
+- A module may live in a subdirectory of another: with `daemon` and `daemon/telemetry` both registered,
+  `go.vipengele.org/daemon/telemetry/x` resolves to `daemon/telemetry`, and every other path under
+  `go.vipengele.org/daemon` to `daemon`.
 - A request without `?go-get=1` is a person following an import path, and is redirected to
   `https://pkg.go.dev/<host>/<path>`.
 - `go.vipengele.org/cli/core/v2` resolves to the `cli/core` entry, so a module's `/v2` and later

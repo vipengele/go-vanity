@@ -31,12 +31,17 @@ describe("parseRegistry", () => {
     expect(parsed.hosts["go.example.dev"]?.modules.rooted).toEqual({ repo: "https://github.com/example/rooted" });
   });
 
-  it("rejects a module key nested inside another of the same host", () => {
+  it("allows a module key nested inside another of the same host", () => {
     expect(
-      problems(registry({ "go.vipengele.org": { account: "org", modules: { cli: { repo }, "cli/core": { repo } } } })),
-    ).toEqual([
-      "hosts.go.vipengele.org.modules.cli/core: is nested inside cli; the module proxy would resolve it through go.vipengele.org/cli",
-    ]);
+      problems(
+        registry({
+          "go.vipengele.org": {
+            account: "org",
+            modules: { daemon: { repo, dir: "source/daemon" }, "daemon/telemetry": { repo, dir: "source/daemon/telemetry" } },
+          },
+        }),
+      ),
+    ).toEqual([]);
   });
 
   it("allows the same key on two hosts", () => {
@@ -83,7 +88,7 @@ describe("parseRegistry", () => {
     ).toEqual(['hosts.go.a.dev: unknown field "extra"', 'hosts.go.a.dev.modules.x: unknown field "extra"']);
   });
 
-  it("leaves an invalid entry out of the nested-key check", () => {
+  it("reports an invalid outer entry whose key has a nested module", () => {
     const host = (outer: object) => registry({ "go.a.dev": { account: "a", modules: { cli: outer, "cli/core": { repo } } } });
     expect(problems(host({ repo: "https://gitlab.com/o/r" }))).toEqual([
       "hosts.go.a.dev.modules.cli.repo: must be https://github.com/<owner>/<repo>",
