@@ -33,7 +33,7 @@ The command list lives in README.md ("Development"). The check CI runs, from `so
 - **The registry is the single source of truth.** Routes, the deploy matrix and what each deployment serves are all derived from it. Never hand-write a route or a per-account wrangler environment.
 - **A deployment holds only its account's hosts.** Account scoping happens at build time, never in the Worker.
 - **Nothing is read at request time.** The Worker answers 200, 404 or a 302 to pkg.go.dev; an invalid registry fails the build instead.
-- **A module key is never nested inside another of the same host**: the module proxy would resolve the inner one through the outer.
+- **A module key may be nested inside another of the same host.** A request is answered by the longest key that covers its path, so a module in a subdirectory of another module (`daemon/telemetry` beside `daemon`) resolves to itself and every other path under the outer key resolves to the outer module.
 - Scripts run in Node with `--experimental-strip-types`: import local modules with their `.ts` extension and keep to erasable TypeScript syntax.
 - Dependencies are pinned exactly, and `@vitest/*` moves together with `vitest`.
 
