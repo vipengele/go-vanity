@@ -96,6 +96,15 @@ describe("parseRegistry", () => {
     expect(problems(host({ repo, dir: "../x" }))).toEqual([expect.stringContaining("hosts.go.a.dev.modules.cli.dir:")]);
   });
 
+  it("rejects a host and a module entry that are not mappings", () => {
+    expect(problems(registry({ "go.a.dev": "text" }))).toEqual([
+      "hosts.go.a.dev: must be a mapping with account and modules",
+    ]);
+    expect(problems(registry({ "go.a.dev": { account: "a", modules: { x: "text" } } }))).toEqual([
+      "hosts.go.a.dev.modules.x: must be a mapping with repo and optional dir",
+    ]);
+  });
+
   it("rejects a registry without hosts or modules", () => {
     expect(problems(registry({}))).toEqual(["registry.hosts: must map at least one host"]);
     expect(problems(registry({ "go.a.dev": { account: "a", modules: {} } }))).toEqual([
