@@ -20,6 +20,9 @@ hosts:
   go.vipengele.org:
     account: personal
     modules:
+      ai/agent/core:
+        repo: https://github.com/vipengele/go
+        dir: source/ai/agent/core
       ai/anthropic:
         repo: https://github.com/vipengele/go
         dir: source/ai/anthropic
