@@ -44,6 +44,9 @@ hosts:
       daemon:
         repo: https://github.com/vipengele/go
         dir: source/daemon
+      daemon/telemetry:
+        repo: https://github.com/vipengele/go
+        dir: source/daemon/telemetry
       examples/greet:
         repo: https://github.com/vipengele/go
         dir: source/examples/greet
