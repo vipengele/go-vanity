@@ -56,12 +56,21 @@ hosts:
       filelock:
         repo: https://github.com/vipengele/go
         dir: source/filelock
+      filestore:
+        repo: https://github.com/vipengele/go
+        dir: source/filestore
       httpclient:
         repo: https://github.com/vipengele/go
         dir: source/httpclient
+      httpclient/telemetry:
+        repo: https://github.com/vipengele/go
+        dir: source/httpclient/telemetry
       httpserver:
         repo: https://github.com/vipengele/go
         dir: source/httpserver
+      httpserver/telemetry:
+        repo: https://github.com/vipengele/go
+        dir: source/httpserver/telemetry
       jobs/core:
         repo: https://github.com/vipengele/go
         dir: source/jobs/core
@@ -71,6 +80,9 @@ hosts:
       postgres:
         repo: https://github.com/vipengele/go
         dir: source/postgres
+      postgres/telemetry:
+        repo: https://github.com/vipengele/go
+        dir: source/postgres/telemetry
       resilience:
         repo: https://github.com/vipengele/go
         dir: source/resilience
