@@ -59,6 +59,9 @@ hosts:
       filestore:
         repo: https://github.com/vipengele/go
         dir: source/filestore
+      host:
+        repo: https://github.com/vipengele/go
+        dir: source/host
       httpclient:
         repo: https://github.com/vipengele/go
         dir: source/httpclient
