@@ -149,6 +149,7 @@ configuration/registry.yaml         the registry
 configuration/registry.schema.json  its JSON Schema
 source/vanity-worker/               the Worker and its build, check and deploy scripts
 docs/adr/                           decisions, with the alternatives rejected
+docs/                               the architecture and the threat model
 CONTEXT.md                          the glossary
 ```
 
