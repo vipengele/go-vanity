@@ -67,6 +67,8 @@ This covers the Worker, the scripts and the CI logs, which are public. The Worke
   server logs.
 - **Never recorded**: credentials, session and reset tokens, and contact details, email addresses
   included.
+- An API method that takes an ID assumes the ID is opaque, and so safe to log. Passing an email address, a
+  name or another contact detail as an ID is the caller's error.
 
 ## Mechanisms to reuse
 
@@ -86,6 +88,7 @@ This covers the Worker, the scripts and the CI logs, which are public. The Worke
 | An entry whose `go.mod` stops matching its **Module path** is still served, with a warning on later pull requests and no scheduled check | a wrong entry breaks only its own module and must not block the others (ADR 0001) | an entry that a pull request adds or changes still fails on a mismatch |
 | Dependabot's minor and patch updates merge without a person reading them, and a merge can deploy | the waiting period is the supply-chain guard (`.github/dependabot.yml`) | the waiting period and the passing checks stay, and a major update needs a person |
 | CI runs the owner's own tools at moving versions, such as `gt` at `@v5` | they have the same owner as this repository | the tool is the owner's; every third-party action or download is pinned |
+| Once added, a dependency is trusted in every job, its install scripts included, even where a job publishes or signs | adding a dependency means vetting it | it was vetted when it was added |
 
 ## Judging a finding
 

@@ -56,6 +56,8 @@ therefore imports `src/index.ts`, never `src/worker.ts`.
   detaches only `go-vanity`'s own custom domains. (ADR 0001, `scripts/domains.test.ts`)
 - **Invariant:** a mismatched `go.mod` fails a pull request only for the entries it adds or changes.
   (ADR 0001, `scripts/validate.test.ts`)
+- **Invariant:** a Go library has no mirror repository. Its source repository serves it, through
+  `vipengele/go-vanity`.
 
 ## Boundaries
 
