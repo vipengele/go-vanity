@@ -29,6 +29,9 @@ hosts:
       ai/conversational/core:
         repo: https://github.com/vipengele/go
         dir: source/ai/conversational/core
+      ai/core:
+        repo: https://github.com/vipengele/go
+        dir: source/ai/core
       cli/core:
         repo: https://github.com/vipengele/go
         dir: source/cli/core
