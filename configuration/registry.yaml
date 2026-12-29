@@ -65,6 +65,9 @@ hosts:
       filestore/s3:
         repo: https://github.com/vipengele/go
         dir: source/filestore/s3
+      github:
+        repo: https://github.com/vipengele/go
+        dir: source/github
       host:
         repo: https://github.com/vipengele/go
         dir: source/host
