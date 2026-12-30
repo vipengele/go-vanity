@@ -92,6 +92,12 @@ hosts:
       jsonschema:
         repo: https://github.com/vipengele/go
         dir: source/jsonschema
+      keychain:
+        repo: https://github.com/vipengele/go
+        dir: source/keychain
+      oauth:
+        repo: https://github.com/vipengele/go
+        dir: source/oauth
       postgres:
         repo: https://github.com/vipengele/go
         dir: source/postgres
