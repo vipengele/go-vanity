@@ -17,6 +17,9 @@ hosts:
       agentic-driver:
         repo: https://github.com/pedromvgomes/agentic-driver
         dir: source/agentic-driver
+      agentic-toolkit:
+        repo: https://github.com/pedromvgomes/agentic-toolkit
+        dir: source/agentic-toolkit
   go.vipengele.org:
     account: personal
     modules:
