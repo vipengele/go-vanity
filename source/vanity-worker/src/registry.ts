@@ -93,9 +93,9 @@ function parseEntry(value: unknown, where: string, problems: string[]): ModuleEn
 
 /**
  * Checks a parsed registry document and returns it typed. Throws RegistryError
- * naming every problem: anything the schema rejects, and a module key nested
- * inside another key of the same host, which the module proxy would resolve
- * through the outer module.
+ * naming every problem it finds. A module key may be nested inside another key of
+ * the same host: a request is answered by the longest key that covers its path, so
+ * a module nested in another module's directory resolves to itself.
  */
 export function parseRegistry(document: unknown): Registry {
   const problems: string[] = [];
@@ -139,15 +139,6 @@ export function parseRegistry(document: unknown): Registry {
         const entry = parseEntry(entryValue, `${where}.modules.${key}`, problems);
         if (entry !== undefined) {
           entries[key] = entry;
-        }
-      }
-      for (const outer of Object.keys(entries)) {
-        for (const inner of Object.keys(entries)) {
-          if (inner !== outer && inner.startsWith(`${outer}/`)) {
-            problems.push(
-              `${where}.modules.${inner}: is nested inside ${outer}; the module proxy would resolve it through ${hostname}/${outer}`,
-            );
-          }
         }
       }
       hosts[hostname] = { account: account as string, modules: entries };

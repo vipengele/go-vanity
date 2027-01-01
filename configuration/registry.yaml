@@ -20,9 +20,18 @@ hosts:
   go.vipengele.org:
     account: personal
     modules:
-      ai/conversational:
+      ai/agent/core:
         repo: https://github.com/vipengele/go
-        dir: source/ai/conversational
+        dir: source/ai/agent/core
+      ai/anthropic:
+        repo: https://github.com/vipengele/go
+        dir: source/ai/anthropic
+      ai/conversational/core:
+        repo: https://github.com/vipengele/go
+        dir: source/ai/conversational/core
+      ai/core:
+        repo: https://github.com/vipengele/go
+        dir: source/ai/core
       cli/core:
         repo: https://github.com/vipengele/go
         dir: source/cli/core
@@ -41,27 +50,60 @@ hosts:
       daemon:
         repo: https://github.com/vipengele/go
         dir: source/daemon
+      daemon/telemetry:
+        repo: https://github.com/vipengele/go
+        dir: source/daemon/telemetry
       examples/greet:
         repo: https://github.com/vipengele/go
         dir: source/examples/greet
       filelock:
         repo: https://github.com/vipengele/go
         dir: source/filelock
+      filestore:
+        repo: https://github.com/vipengele/go
+        dir: source/filestore
+      filestore/s3:
+        repo: https://github.com/vipengele/go
+        dir: source/filestore/s3
+      github:
+        repo: https://github.com/vipengele/go
+        dir: source/github
+      host:
+        repo: https://github.com/vipengele/go
+        dir: source/host
       httpclient:
         repo: https://github.com/vipengele/go
         dir: source/httpclient
+      httpclient/telemetry:
+        repo: https://github.com/vipengele/go
+        dir: source/httpclient/telemetry
       httpserver:
         repo: https://github.com/vipengele/go
         dir: source/httpserver
+      httpserver/openapi:
+        repo: https://github.com/vipengele/go
+        dir: source/httpserver/openapi
+      httpserver/telemetry:
+        repo: https://github.com/vipengele/go
+        dir: source/httpserver/telemetry
       jobs/core:
         repo: https://github.com/vipengele/go
         dir: source/jobs/core
       jsonschema:
         repo: https://github.com/vipengele/go
         dir: source/jsonschema
+      keychain:
+        repo: https://github.com/vipengele/go
+        dir: source/keychain
+      oauth:
+        repo: https://github.com/vipengele/go
+        dir: source/oauth
       postgres:
         repo: https://github.com/vipengele/go
         dir: source/postgres
+      postgres/telemetry:
+        repo: https://github.com/vipengele/go
+        dir: source/postgres/telemetry
       resilience:
         repo: https://github.com/vipengele/go
         dir: source/resilience

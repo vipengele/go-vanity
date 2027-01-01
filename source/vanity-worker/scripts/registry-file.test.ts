@@ -61,19 +61,20 @@ hosts:
     ).toEqual([expect.stringContaining("/hosts/go.a.dev/modules/x/dir")]);
   });
 
-  it("is rejected when a key is nested inside another, which the schema cannot express", () => {
-    expect(
-      rejects(`version: 1
+  it("accepts a key nested inside another", () => {
+    const registry = loadRegistryText(`version: 1
 hosts:
   go.a.dev:
     account: a
     modules:
       x:
         repo: https://github.com/o/r
+        dir: source/x
       x/y:
         repo: https://github.com/o/r
-`),
-    ).toEqual([expect.stringContaining("is nested inside x")]);
+        dir: source/x/y
+`);
+    expect(Object.keys(registry.hosts["go.a.dev"]?.modules ?? {})).toEqual(["x", "x/y"]);
   });
 
   it("is rejected for a duplicate key", () => {

@@ -33,7 +33,7 @@
           "pattern": "^[a-z][a-z0-9-]*$"
         },
         "modules": {
-          "description": "The modules served on the host, keyed by module path relative to the host. No key may be nested inside another.",
+          "description": "The modules served on the host, keyed by module path relative to the host. A key may be nested inside another: a request is answered by the longest key that covers its path.",
           "type": "object",
           "minProperties": 1,
           "propertyNames": {

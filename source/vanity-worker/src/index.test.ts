@@ -7,6 +7,8 @@ const HOSTS: Hosts = {
     "cli/core": { repo: "https://github.com/vipengele/go", dir: "source/cli/core" },
     "cli/spec": { repo: "https://github.com/vipengele/go", dir: "source/cli/spec" },
     update: { repo: "https://github.com/vipengele/go", dir: "source/update" },
+    daemon: { repo: "https://github.com/vipengele/go", dir: "source/daemon" },
+    "daemon/telemetry": { repo: "https://github.com/vipengele/go", dir: "source/daemon/telemetry" },
   },
   "go.example.dev": {
     rooted: { repo: "https://github.com/example/rooted" },
@@ -29,6 +31,18 @@ describe("worker", () => {
     expect(await res.text()).toContain(
       '<meta name="go-import" content="go.vipengele.org/cli/core git https://github.com/vipengele/go source/cli/core">',
     );
+  });
+
+  it("answers a go-get request for a module nested in another with the nested module's page", async () => {
+    for (const path of ["/daemon/telemetry?go-get=1", "/daemon/telemetry/internal/x?go-get=1"]) {
+      const res = await get(path);
+      expect(res.status).toBe(200);
+      expect(await res.text()).toContain(
+        'content="go.vipengele.org/daemon/telemetry git https://github.com/vipengele/go source/daemon/telemetry"',
+      );
+    }
+    const outer = await get("/daemon/service?go-get=1");
+    expect(await outer.text()).toContain('content="go.vipengele.org/daemon git https://github.com/vipengele/go source/daemon"');
   });
 
   it("answers a go-get request for a sub-package with the module's page", async () => {
