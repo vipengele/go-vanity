@@ -20,6 +20,9 @@ hosts:
   go.vipengele.org:
     account: personal
     modules:
+      agentic-toolkit:
+        repo: https://github.com/pedromvgomes/agentic-toolkit
+        dir: source/agentic-toolkit
       ai/agent/core:
         repo: https://github.com/vipengele/go
         dir: source/ai/agent/core

@@ -14,7 +14,7 @@ modules. **Adding a library is one pull request to that file.**
 
 | Host | Account | Modules |
 |------|---------|---------|
-| `go.vipengele.org` | `personal` | the projects of [vipengele/go](https://github.com/vipengele/go) |
+| `go.vipengele.org` | `personal` | the projects of [vipengele/go](https://github.com/vipengele/go), [agentic-toolkit](https://github.com/pedromvgomes/agentic-toolkit) |
 | `go.pedromvgomes.dev` | `personal` | [agentic-driver](https://github.com/pedromvgomes/agentic-driver) |
 
 ## How a path resolves
