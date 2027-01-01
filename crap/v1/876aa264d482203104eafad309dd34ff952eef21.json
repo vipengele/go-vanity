@@ -1,0 +1,7 @@
+{
+  "vanity-worker": {
+    "above": 2,
+    "worst": 210,
+    "producer": "vitest 5.1.2, @vitest/coverage-v8 5.1.2"
+  }
+}
